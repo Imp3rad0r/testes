@@ -1,0 +1,112 @@
+VERSAO EXPERIMENTAL v7.2.3.2 - DIAGNOSTICO HOLD A/K
+
+Base: pacote original v7.2.3, preservado.
+A (verde) passa a usar os mesmos tempos de soltura de HOLD de S (vermelho):
+- confirmacao: 30 ms no modo normal e roxo; margem extra: 0 ms; deslocamento roxo: 0 ms.
+- limiares visuais especiais de A e detector de HOLD duplo permanecem inalterados.
+- valores padrao antigos sao migrados; configuracoes manuais diferentes sao preservadas.
+Inclui diagnosticos de dt de quadro, indice/modo roxo, HOLDs ativos, duracao do HOLD, tempo abaixo do limiar, debounce e fila por tecla. Nao altera a logica de jogo.
+
+VERSAO EXPERIMENTAL v7.2.3 - HOLD DUPLO SENSIVEL
+
+Base: v7.2.2 HOLD DUPLO AJUSTADO, preservada.
+Ajustados somente os cinco parametros solicitados para aumentar a sensibilidade da segunda cabeca:
+- relacao com o nivel do corpo: 1,35x
+- pico minimo: 55
+- duracao minima do pulso: 10 ms
+- confirmacao de retorno ao corpo: 9 ms
+- soltura do primeiro HOLD antes do segundo aperto: 9 ms
+
+O delta, a janela de referencia, o tempo minimo de tecla pressionada e a logica normal de
+soltura dos HOLDs longos permanecem iguais aos da v7.2.2. A separacao real entre a soltura
+e o novo aperto continua sendo respeitada pela fila de eventos.
+
+Ainda precisa de validacao dentro do jogo.
+
+VERSAO EXPERIMENTAL v7.2.2 - HOLD DUPLO AJUSTADO
+
+Base: v7.2.1 HOLD DUPLO SEGURO, preservada.
+Ajustes solicitados apenas nos parametros de reconhecimento da segunda cabeca:
+- relacao com o nivel do corpo: 1,45x
+- pico minimo: 65
+- duracao minima do pulso: 11 ms
+- confirmacao de retorno ao corpo: 10 ms
+
+A verificacao de pico usa a mesma relacao configurada (1,45x), sem um corte
+adicional fixo de 1,75x. Mantidos o delta, a janela, os 10 ms de pre-soltura,
+o tempo minimo de tecla pressionada e a logica normal de fim dos HOLDs longos.
+
+Ainda precisa de validacao dentro do jogo.
+
+VERSAO EXPERIMENTAL v7.2.1 - HOLD DUPLO SEGURO
+
+Esta versao parte da v7.2 HOLD DUPLO PRE-RELEASE que funcionou no teste, mas deixa a deteccao
+da segunda cabeca menos sensivel a oscilacoes de brilho em HOLDs longos. A logica normal de
+soltura dos HOLDs longos (degrau/sensor vazio, confirmacao e atraso) foi mantida da v7.2.
+
+A separacao do HOLD duplo continua em 10 ms entre a soltura do primeiro e o novo aperto.
+A mudanca desta revisao fica restrita aos criterios usados para confirmar uma segunda cabeca:
+maior contraste sobre o corpo, pico minimo mais alto e confirmacoes ligeiramente maiores.
+
+Ainda precisa de validacao dentro do jogo.
+
+EXPERIMENTO HOLD DUPLO — derivado da v7.2
+
+Esta compilacao retorna a base limpa v7.2 e testa uma separacao controlada: ao
+reconhecer uma segunda cabeca dentro do corpo ainda visivel, o bot agenda a
+soltura do primeiro HOLD 10 ms antes de apertar novamente. A primeira cabeca
+e usada como referencia; somente o pulso seguinte deve gerar a transicao.
+
+O detector experimental so atua enquanto a pista ja esta ATIVA. A logica de
+notas curtas e os parametros gerais da v7.2 permanecem como estavam.
+
+IMPORTANTE: e uma versao experimental, ainda precisa ser validada no jogo.
+Rode com --diag para gerar diag_*.csv e diag_eventos_*.txt caso a sequencia
+ainda falhe.
+
+BOTRITMO TPM v7.2 — GAP ADAPTATIVO
+===================================
+
+Base: v7.1 GIGANTE GAP ZERO, preservada.
+• gap_min_ms volta a 2 ms como padrao para manter a estabilidade das notas comuns.
+• GAP 0 e aplicado apenas na retomada imediata (janela de 35 ms) depois que a pista
+  confirmou que a nota anterior foi um HOLD (duracao >= hold_min_ms).
+• O tempo minimo de tecla pressionada (apertar_min_ms = 25 ms) nao foi alterado.
+• A deteccao visual, sensores, protecoes GIGANTE e modo roxo permanecem iguais.
+• Configuracoes antigas com gap_min_ms em 0 (padrao da v7.1 GAP ZERO) ou 4
+  (padrao anterior) migram para 2; valores personalizados sao preservados.
+
+Nota: o detector precisa gerar a soltura do primeiro HOLD e a nova apertada.
+Este ajuste adapta o intervalo entre esses eventos; nao cria uma segunda cabeca
+quando duas barras sao lidas como um unico sinal continuo.
+
+AJUSTE v7.1 GIGANTE — GAP ZERO (HOLDs SEGUIDOS)
+------------------------------------------------
+- gap_min_ms agora e 0 por padrao: remove o intervalo extra artificial entre soltar e apertar
+  novamente na mesma lane. O minimo de 25 ms de pressao continua preservado.
+- Configuracoes antigas com gap_min_ms=4 migram automaticamente para 0; valores personalizados
+  diferentes de 4 sao preservados.
+- Todo o restante da versao GIGANTE 100PX HOLD GUARD foi mantido.
+
+IMPORTANTE SOBRE HOLDs GRUDADOS
+O cooldown controla somente o intervalo entre eventos ja detectados e agendados. Se duas barras
+se tocam visualmente sem um intervalo de sinal vazio, o detector atual (uma maquina de estados
+por lane) pode interpretar as duas como um unico HOLD. Gap zero reduz a espera artificial, mas
+nao resolve sozinho esse caso de deteccao. Para corrigir sem sacrificar a precisao, precisamos
+identificar no log/imagem o padrao de transicao entre a primeira barra e a segunda.
+
+AJUSTE v7.1 GIGANTE — GAP ZERO (HOLDs SEGUIDOS)
+------------------------------------------------
+- gap_min_ms agora e 0 por padrao: remove o intervalo extra artificial entre soltar e apertar
+  novamente na mesma lane. O minimo de 25 ms de pressao continua preservado.
+- Configuracoes antigas com gap_min_ms=4 migram automaticamente para 0; valores personalizados
+  diferentes de 4 sao preservados.
+- Todo o restante da versao GIGANTE 100PX HOLD GUARD foi mantido.
+
+IMPORTANTE SOBRE HOLDs GRUDADOS
+O cooldown controla somente o intervalo entre eventos ja detectados e agendados. Se duas barras
+se tocam visualmente sem um intervalo de sinal vazio, o detector atual (uma maquina de estados
+por lane) pode interpretar as duas como um unico HOLD. Gap zero reduz a espera artificial, mas
+nao resolve sozinho esse caso de deteccao. Para corrigir sem sacrificar a precisao, precisamos
+identificar no log/imagem o padrao de transicao entre a primeira barra e a segunda.
+
